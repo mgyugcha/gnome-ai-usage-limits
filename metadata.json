@@ -1,0 +1,9 @@
+{
+    "uuid": "ai-usage-limits@mgyugcha.com",
+    "name": "AI Usage Limits",
+    "description": "Shows the usage limits of AI coding tools (Claude, Codex, Antigravity, OpenCode Go, and token totals for OpenCode and Pi) in the top bar.",
+    "url": "https://github.com/mgyugcha/gnome-ai-usage-limits",
+    "shell-version": ["51"],
+    "gettext-domain": "ai-usage-limits",
+    "settings-schema": "org.gnome.shell.extensions.ai-usage-limits"
+}

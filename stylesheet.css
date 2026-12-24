@@ -1,0 +1,169 @@
+/* Colors follow the shell's style variant through ai-usage-dark and ai-usage-light. Warning and error
+   colors are fixed, chosen for contrast on the 51.2 menu and panel backgrounds. St has no CSS
+   opacity, so dimming is set in JS. */
+
+/* ---- Top bar ---- */
+
+.ai-usage-bar {
+    spacing: 12px;
+}
+
+.ai-usage-entry {
+    spacing: 6px;
+}
+
+.ai-usage-bars {
+    spacing: 3px;
+}
+
+.ai-usage-numbers {
+    spacing: 6px;
+}
+
+/* Logical pixels: St scales them with the interface scale. */
+.ai-usage-track {
+    background-color: rgba(128, 128, 128, 0.35);
+}
+
+.ai-usage-track-row {
+    height: 6px;
+    border-radius: 3px;
+}
+
+.ai-usage-track-mini {
+    width: 24px;
+    height: 3px;
+    border-radius: 2px;
+}
+
+/* St rounds a radius to whole logical pixels and shrinks one that does not fit, so 2 px on a 3 px bar
+   paints as 1 px at scale 1 and as a full round end at scale 2. */
+
+/* A fill is placed by a fixed layout, which ignores y_expand: without a height it measures 0. */
+.ai-usage-track-mini .ai-usage-fill {
+    height: 3px;
+    border-radius: 2px;
+}
+
+.ai-usage-track-row .ai-usage-fill {
+    height: 6px;
+    border-radius: 3px;
+}
+
+.ai-usage-fill {
+    background-color: -st-accent-color;
+}
+
+.ai-usage-fill-warn {
+    background-color: #e5a50a;
+}
+
+.ai-usage-fill-hot {
+    background-color: #e01b24;
+}
+
+.ai-usage-tick {
+    width: 2px;
+    height: 12px;
+    border-radius: 1px;
+    background-color: #ffffff;
+}
+
+.ai-usage-dark .ai-usage-warn {
+    color: #f8e45c;
+}
+.ai-usage-dark .ai-usage-hot {
+    color: #ff7b63;
+}
+.ai-usage-dark .ai-usage-error {
+    color: #ff7b63;
+}
+.ai-usage-light .ai-usage-warn {
+    color: #8f5a00;
+}
+.ai-usage-light .ai-usage-hot {
+    color: #c01c28;
+}
+.ai-usage-light .ai-usage-error {
+    color: #c01c28;
+}
+.ai-usage-light .ai-usage-tick {
+    background-color: #222226;
+}
+
+/* The overview turns the top bar dark, where the light palette is unreadable. */
+#panel:overview .ai-usage-light .ai-usage-warn {
+    color: #f8e45c;
+}
+#panel:overview .ai-usage-light .ai-usage-hot {
+    color: #ff7b63;
+}
+#panel:overview .ai-usage-light .ai-usage-error {
+    color: #ff7b63;
+}
+
+/* ---- Menu ---- */
+
+.ai-usage-scroll {
+    min-width: 300px;
+}
+
+/* Narrower than the theme's bar, so it fits in the body's side padding and covers no content. */
+.ai-usage-scroll StScrollBar {
+    min-width: 6px;
+}
+
+.ai-usage-scroll StScrollBar > .vhandle {
+    border-width: 0;
+    border-radius: 3px;
+}
+
+.ai-usage-scroll:focus {
+    background-color: rgba(128, 128, 128, 0.12);
+    border-radius: 8px;
+}
+
+/* Plus the 6 px of the popup content: 18 px from the edge. */
+.ai-usage-body {
+    padding: 12px 12px 6px 12px;
+}
+
+.ai-usage-group-end {
+    padding-bottom: 6px;
+}
+
+.ai-usage-head {
+    spacing: 6px;
+    padding-bottom: 6px;
+}
+
+.ai-usage-provider-icon {
+    icon-size: 16px;
+}
+
+.ai-usage-title {
+    font-weight: bold;
+}
+
+.ai-usage-row {
+    padding: 6px 0;
+    spacing: 6px;
+}
+
+.ai-usage-percent {
+    font-weight: bold;
+}
+
+.ai-usage-detail {
+    font-size: 0.9em;
+}
+
+.ai-usage-updated {
+    padding: 9px 12px 12px 12px;
+}
+
+.ai-usage-separator {
+    height: 1px;
+    margin: 12px 0 18px 0;
+    background-color: rgba(128, 128, 128, 0.25);
+}

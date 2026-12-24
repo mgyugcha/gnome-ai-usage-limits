@@ -1,0 +1,301 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the ai-usage-limits package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: ai-usage-limits\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 16:00-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: prefs.js:27
+msgid "Providers"
+msgstr ""
+
+#: prefs.js:29
+msgid ""
+"Turn a provider off to stop reading it. It then disappears from the top bar "
+"and the menu. Providers that are not installed never appear."
+msgstr ""
+
+#: prefs.js:52
+msgid "Off by default"
+msgstr ""
+
+#: prefs.js:63
+msgid ""
+"The top bar already shows the maximum of three limits for this provider."
+msgstr ""
+
+#: prefs.js:79
+msgid "Limits that count in the top bar"
+msgstr ""
+
+#: prefs.js:82
+msgid "Limits appear here after the first reading of each provider."
+msgstr ""
+
+#: prefs.js:83
+msgid ""
+"The top bar shows each limit turned on here, shortest first. At most three "
+"per provider."
+msgstr ""
+
+#: prefs.js:91
+msgid "Appearance"
+msgstr ""
+
+#: prefs.js:92
+msgid "Usage bars in the menu"
+msgstr ""
+
+#: prefs.js:95
+msgid "Reset time in the top bar"
+msgstr ""
+
+#: prefs.js:96
+msgid "Adds the time until the first limit shown resets."
+msgstr ""
+
+#: prefs.js:111 prefs.js:133
+msgid "About"
+msgstr ""
+
+#: prefs.js:112
+msgid "Author"
+msgstr ""
+
+#: prefs.js:113
+msgid "Project"
+msgstr ""
+
+#: prefs.js:116
+msgid "Credits"
+msgstr ""
+
+#: prefs.js:117
+msgid ""
+"Based on herdr-usage-limits by Anton Nozikov, MIT License. See THIRD-PARTY-"
+"NOTICES.md."
+msgstr ""
+
+#: prefs.js:127
+msgid "Top bar"
+msgstr ""
+
+#: lib/format.js:11
+msgid "<1 min"
+msgstr ""
+
+#: lib/format.js:15
+msgid "{d} d {h} h"
+msgstr ""
+
+#: lib/format.js:16
+msgid "{h} h {m} min"
+msgstr ""
+
+#: lib/format.js:17
+msgid "{m} min"
+msgstr ""
+
+#: lib/format.js:40
+msgid "just now"
+msgstr ""
+
+#: lib/format.js:41
+msgid "{n} min ago"
+msgstr ""
+
+#: lib/format.js:42
+msgid "{n} h ago"
+msgstr ""
+
+#: lib/format.js:43
+msgid "{n} d ago"
+msgstr ""
+
+#: lib/labels.js:15
+msgid "5-hour"
+msgstr ""
+
+#: lib/labels.js:16
+msgid "Weekly"
+msgstr ""
+
+#: lib/labels.js:18
+msgid "{hours}-hour"
+msgstr ""
+
+#: lib/labels.js:25
+msgid "Monthly"
+msgstr ""
+
+#: lib/labels.js:31
+msgid "Weekly · {scope}"
+msgstr ""
+
+#: lib/labels.js:40
+msgid "others"
+msgstr ""
+
+#: lib/fetch-state.js:11
+msgid "Couldn't count {name} tokens"
+msgstr ""
+
+#: lib/fetch-state.js:29 lib/model.js:109
+msgid "Couldn't read usage"
+msgstr ""
+
+#: lib/model.js:52
+msgid "{limit}: {percent}"
+msgstr ""
+
+#: lib/model.js:59
+msgid "{name}: {limits}. Old or failed reading."
+msgstr ""
+
+#: lib/model.js:60
+msgid "{name}: {limits}"
+msgstr ""
+
+#: lib/model.js:73
+msgid "Reset passed, waiting for a new reading"
+msgstr ""
+
+#: lib/model.js:75
+msgid "Resets in {time}"
+msgstr ""
+
+#: lib/model.js:77
+msgid "Using it up faster than the time passes"
+msgstr ""
+
+#: lib/model.js:89
+msgid "Last reading {ago}"
+msgstr ""
+
+#: lib/model.js:96
+msgid "Loading…"
+msgstr ""
+
+#: lib/model.js:200
+msgid "updated {ago}"
+msgstr ""
+
+#: providers/claude.js:51
+msgid "No reply from the claude CLI"
+msgstr ""
+
+#: providers/claude.js:53
+msgid "claude CLI could not read usage"
+msgstr ""
+
+#: providers/claude.js:59
+msgid "No subscription limits"
+msgstr ""
+
+#: providers/codex.js:50
+msgid "No limits in Codex reply"
+msgstr ""
+
+#: providers/codex.js:57
+msgid "Codex returned an error"
+msgstr ""
+
+#: providers/codex.js:59
+msgid "Codex didn't answer"
+msgstr ""
+
+#: providers/agy.js:36
+msgid "Needs agy {version} or newer"
+msgstr ""
+
+#: providers/agy.js:37
+msgid "Sign in to agy to see its limits"
+msgstr ""
+
+#: providers/agy.js:38
+msgid "agy couldn't reach Antigravity"
+msgstr ""
+
+#: providers/agy.js:44 providers/agy.js:45
+msgid "No reply from agy"
+msgstr ""
+
+#: providers/agy.js:46
+msgid "agy could not read usage"
+msgstr ""
+
+#: providers/agy.js:48
+msgid "No limits in agy's quota"
+msgstr ""
+
+#: providers/opencode.js:31
+msgid "No stats from OpenCode"
+msgstr ""
+
+#: providers/opencode.js:40
+msgid "Couldn't read the tokens"
+msgstr ""
+
+#: providers/opencode-go.js:34
+msgid "OpenCode Go rejected the key"
+msgstr ""
+
+#: providers/opencode-go.js:35
+msgid "The OpenCode Go workspace id has invalid characters"
+msgstr ""
+
+#: providers/opencode-go.js:36
+msgid "OpenCode Go answered HTTP {status}"
+msgstr ""
+
+#: providers/opencode-go.js:41
+msgid "No reply from OpenCode Go"
+msgstr ""
+
+#: providers/opencode-go.js:53
+msgid "No usage from OpenCode Go"
+msgstr ""
+
+#: providers/opencode-go.js:55
+msgid "Incomplete usage from OpenCode Go"
+msgstr ""
+
+#: providers/opencode-go.js:64
+msgid "Couldn't read the limits"
+msgstr ""
+
+#: ui/menu.js:74
+msgid "No use in the last 7 days"
+msgstr ""
+
+#: ui/menu.js:76
+msgid "Today: {today} tokens · Last 7 days: {week} tokens"
+msgstr ""
+
+#: ui/menu.js:114
+msgid "No providers with readings yet"
+msgstr ""
+
+#: ui/menu.js:158
+msgid "Refresh"
+msgstr ""
+
+#: ui/menu.js:161
+msgid "Preferences"
+msgstr ""
+
+#: ui/indicator.js:60 ui/indicator.js:80
+msgid "AI usage limits"
+msgstr ""

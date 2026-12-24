@@ -1,0 +1,305 @@
+# Spanish translation of AI Usage Limits.
+msgid ""
+msgstr ""
+"Project-Id-Version: ai-usage-limits\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 16:00-0500\n"
+"PO-Revision-Date: 2026-12-23 00:00+0000\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: prefs.js:27
+msgid "Providers"
+msgstr "Proveedores"
+
+#: prefs.js:29
+msgid ""
+"Turn a provider off to stop reading it. It then disappears from the top bar "
+"and the menu. Providers that are not installed never appear."
+msgstr ""
+"Desactiva un proveedor para dejar de leerlo. Entonces desaparece de la barra "
+"superior y del menú. Los proveedores que no están instalados nunca aparecen."
+
+#: prefs.js:52
+msgid "Off by default"
+msgstr "Desactivado por defecto"
+
+#: prefs.js:63
+msgid ""
+"The top bar already shows the maximum of three limits for this provider."
+msgstr ""
+"La barra superior ya muestra el máximo de tres límites de este proveedor."
+
+#: prefs.js:79
+msgid "Limits that count in the top bar"
+msgstr "Límites que cuentan en la barra superior"
+
+#: prefs.js:82
+msgid "Limits appear here after the first reading of each provider."
+msgstr "Los límites aparecen aquí tras la primera lectura de cada proveedor."
+
+#: prefs.js:83
+msgid ""
+"The top bar shows each limit turned on here, shortest first. At most three "
+"per provider."
+msgstr ""
+"La barra superior muestra cada límite activado aquí, del más corto al más "
+"largo. Como máximo, tres por proveedor."
+
+#: prefs.js:91
+msgid "Appearance"
+msgstr "Apariencia"
+
+#: prefs.js:92
+msgid "Usage bars in the menu"
+msgstr "Barras de uso en el menú"
+
+#: prefs.js:95
+msgid "Reset time in the top bar"
+msgstr "Tiempo de reinicio en la barra superior"
+
+#: prefs.js:96
+msgid "Adds the time until the first limit shown resets."
+msgstr ""
+"Añade el tiempo que falta para que se reinicie el primer límite mostrado."
+
+#: prefs.js:111 prefs.js:133
+msgid "About"
+msgstr "Acerca de"
+
+#: prefs.js:112
+msgid "Author"
+msgstr "Autor"
+
+#: prefs.js:113
+msgid "Project"
+msgstr "Proyecto"
+
+#: prefs.js:116
+msgid "Credits"
+msgstr "Créditos"
+
+#: prefs.js:117
+msgid ""
+"Based on herdr-usage-limits by Anton Nozikov, MIT License. See THIRD-PARTY-"
+"NOTICES.md."
+msgstr ""
+"Basado en herdr-usage-limits de Anton Nozikov, licencia MIT. Consulta THIRD-"
+"PARTY-NOTICES.md."
+
+#: prefs.js:127
+msgid "Top bar"
+msgstr "Barra superior"
+
+#: lib/format.js:11
+msgid "<1 min"
+msgstr "<1 min"
+
+#: lib/format.js:15
+msgid "{d} d {h} h"
+msgstr "{d} d {h} h"
+
+#: lib/format.js:16
+msgid "{h} h {m} min"
+msgstr "{h} h {m} min"
+
+#: lib/format.js:17
+msgid "{m} min"
+msgstr "{m} min"
+
+#: lib/format.js:40
+msgid "just now"
+msgstr "justo ahora"
+
+#: lib/format.js:41
+msgid "{n} min ago"
+msgstr "hace {n} min"
+
+#: lib/format.js:42
+msgid "{n} h ago"
+msgstr "hace {n} h"
+
+#: lib/format.js:43
+msgid "{n} d ago"
+msgstr "hace {n} d"
+
+#: lib/labels.js:15
+msgid "5-hour"
+msgstr "5 horas"
+
+#: lib/labels.js:16
+msgid "Weekly"
+msgstr "Semanal"
+
+#: lib/labels.js:18
+msgid "{hours}-hour"
+msgstr "{hours} horas"
+
+#: lib/labels.js:25
+msgid "Monthly"
+msgstr "Mensual"
+
+#: lib/labels.js:31
+msgid "Weekly · {scope}"
+msgstr "Semanal · {scope}"
+
+#: lib/labels.js:40
+msgid "others"
+msgstr "otros"
+
+#: lib/fetch-state.js:11
+msgid "Couldn't count {name} tokens"
+msgstr "No se pudieron contar los tokens de {name}"
+
+#: lib/fetch-state.js:29 lib/model.js:109
+msgid "Couldn't read usage"
+msgstr "No se pudo leer el uso"
+
+#: lib/model.js:52
+msgid "{limit}: {percent}"
+msgstr "{limit}: {percent}"
+
+#: lib/model.js:59
+msgid "{name}: {limits}. Old or failed reading."
+msgstr "{name}: {limits}. Lectura antigua o fallida."
+
+#: lib/model.js:60
+msgid "{name}: {limits}"
+msgstr "{name}: {limits}"
+
+#: lib/model.js:73
+msgid "Reset passed, waiting for a new reading"
+msgstr "El reinicio ya pasó; esperando una nueva lectura"
+
+#: lib/model.js:75
+msgid "Resets in {time}"
+msgstr "Se reinicia en {time}"
+
+#: lib/model.js:77
+msgid "Using it up faster than the time passes"
+msgstr "Se gasta más rápido de lo que pasa el tiempo"
+
+#: lib/model.js:89
+msgid "Last reading {ago}"
+msgstr "Última lectura {ago}"
+
+#: lib/model.js:96
+msgid "Loading…"
+msgstr "Cargando…"
+
+#: lib/model.js:200
+msgid "updated {ago}"
+msgstr "actualizado {ago}"
+
+#: providers/claude.js:51
+msgid "No reply from the claude CLI"
+msgstr "Sin respuesta de la CLI de claude"
+
+#: providers/claude.js:53
+msgid "claude CLI could not read usage"
+msgstr "La CLI de claude no pudo leer el uso"
+
+#: providers/claude.js:59
+msgid "No subscription limits"
+msgstr "Sin límites de suscripción"
+
+#: providers/codex.js:50
+msgid "No limits in Codex reply"
+msgstr "Sin límites en la respuesta de Codex"
+
+#: providers/codex.js:57
+msgid "Codex returned an error"
+msgstr "Codex devolvió un error"
+
+#: providers/codex.js:59
+msgid "Codex didn't answer"
+msgstr "Codex no respondió"
+
+#: providers/agy.js:36
+msgid "Needs agy {version} or newer"
+msgstr "Necesita agy {version} o más reciente"
+
+#: providers/agy.js:37
+msgid "Sign in to agy to see its limits"
+msgstr "Inicia sesión en agy para ver sus límites"
+
+#: providers/agy.js:38
+msgid "agy couldn't reach Antigravity"
+msgstr "agy no pudo conectarse con Antigravity"
+
+#: providers/agy.js:44 providers/agy.js:45
+msgid "No reply from agy"
+msgstr "Sin respuesta de agy"
+
+#: providers/agy.js:46
+msgid "agy could not read usage"
+msgstr "agy no pudo leer el uso"
+
+#: providers/agy.js:48
+msgid "No limits in agy's quota"
+msgstr "Sin límites en la cuota de agy"
+
+#: providers/opencode.js:31
+msgid "No stats from OpenCode"
+msgstr "Sin estadísticas de OpenCode"
+
+#: providers/opencode.js:40
+msgid "Couldn't read the tokens"
+msgstr "No se pudieron leer los tokens"
+
+#: providers/opencode-go.js:34
+msgid "OpenCode Go rejected the key"
+msgstr "OpenCode Go rechazó la clave"
+
+#: providers/opencode-go.js:35
+msgid "The OpenCode Go workspace id has invalid characters"
+msgstr ""
+"El id del espacio de trabajo de OpenCode Go tiene caracteres no válidos"
+
+#: providers/opencode-go.js:36
+msgid "OpenCode Go answered HTTP {status}"
+msgstr "OpenCode Go respondió HTTP {status}"
+
+#: providers/opencode-go.js:41
+msgid "No reply from OpenCode Go"
+msgstr "Sin respuesta de OpenCode Go"
+
+#: providers/opencode-go.js:53
+msgid "No usage from OpenCode Go"
+msgstr "Sin datos de uso de OpenCode Go"
+
+#: providers/opencode-go.js:55
+msgid "Incomplete usage from OpenCode Go"
+msgstr "Datos de uso incompletos de OpenCode Go"
+
+#: providers/opencode-go.js:64
+msgid "Couldn't read the limits"
+msgstr "No se pudieron leer los límites"
+
+#: ui/menu.js:74
+msgid "No use in the last 7 days"
+msgstr "Sin uso en los últimos 7 días"
+
+#: ui/menu.js:76
+msgid "Today: {today} tokens · Last 7 days: {week} tokens"
+msgstr "Hoy: {today} tokens · Últimos 7 días: {week} tokens"
+
+#: ui/menu.js:114
+msgid "No providers with readings yet"
+msgstr "Aún no hay proveedores con lecturas"
+
+#: ui/menu.js:158
+msgid "Refresh"
+msgstr "Actualizar"
+
+#: ui/menu.js:161
+msgid "Preferences"
+msgstr "Preferencias"
+
+#: ui/indicator.js:60 ui/indicator.js:80
+msgid "AI usage limits"
+msgstr "Límites de uso de IA"

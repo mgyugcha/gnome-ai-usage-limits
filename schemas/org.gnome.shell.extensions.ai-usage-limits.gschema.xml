@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="ai-usage-limits">
+  <schema id="org.gnome.shell.extensions.ai-usage-limits" path="/org/gnome/shell/extensions/ai-usage-limits/">
+    <key name="hidden-providers" type="as">
+      <default>[]</default>
+      <summary>Providers turned off</summary>
+      <description>Provider ids (claude, codex, agy, opencode, pi) that are not read and appear neither in the top bar nor in the menu. Turning one back on reads it at once.</description>
+    </key>
+    <key name="hidden-windows" type="as">
+      <default>[]</default>
+      <summary>Limits that do not count in the top bar</summary>
+      <description>Entries "provider|window" for limits that are left out when the top bar chooses its bars. The menu still shows them.</description>
+    </key>
+    <key name="shown-windows" type="as">
+      <default>[]</default>
+      <summary>Limits shown in the top bar although they are off by default</summary>
+      <description>Entries "provider|window" for limits that are off by default (for example, third-party models in Antigravity).</description>
+    </key>
+    <key name="show-bars" type="b">
+      <default>true</default>
+      <summary>Show usage bars in the menu</summary>
+    </key>
+    <key name="show-reset-time" type="b">
+      <default>false</default>
+      <summary>Show the reset time in the top bar</summary>
+    </key>
+    <key name="known-windows" type="a(sssb)">
+      <default>[]</default>
+      <summary>Limits seen in readings (written by the extension)</summary>
+      <description>Used by the preferences window to list the limits it can toggle.</description>
+    </key>
+    <key name="last-readings" type="s">
+      <default>"{}"</default>
+      <summary>Last good readings (written by the extension)</summary>
+      <description>Normalized readings (limits, plan, token totals and their observation time) so the top bar keeps them across lock and re-enable. Holds no raw helper output and no credentials.</description>
+    </key>
+  </schema>
+</schemalist>

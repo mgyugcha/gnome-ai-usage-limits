@@ -1,0 +1,10 @@
+# Format and lint settings for `bun fmt` and `bun lint` (see the Makefile). No packages are needed.
+[fmt]
+printWidth = 120
+tabWidth = 4
+singleQuote = true
+bracketSpacing = false
+arrowParens = "avoid"
+quoteProps = "preserve"
+# Markdown is written by hand (license texts, tables).
+ignorePatterns = ["*.md"]

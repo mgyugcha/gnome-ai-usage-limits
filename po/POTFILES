@@ -1,0 +1,16 @@
+extension.js
+prefs.js
+lib/format.js
+lib/labels.js
+lib/fetch-state.js
+lib/model.js
+lib/i18n.js
+lib/message.js
+providers/claude.js
+providers/codex.js
+providers/agy.js
+providers/opencode.js
+providers/opencode-go.js
+providers/pi.js
+ui/menu.js
+ui/indicator.js
