@@ -14,12 +14,15 @@ const CHUNK_BYTES = 8 * 1024;
 export const MAX_OUTPUT_BYTES = 4 * 1024 * 1024;
 // A CLI that exits can leave a child holding its pipes: reading does not wait for that child.
 const DRAIN_MS = 500;
+// Reading is of low priority, so a busy shell may not get to it for a while. The drain timer ranks
+// below the reads: it fires only once there is nothing left to read, never ahead of output that waits.
+const AFTER_READS = GLib.PRIORITY_LOW + 1;
 
 const pendingSources = new Set();
 export const pendingSourceCount = () => pendingSources.size;
 
-export function later(ms, fn) {
-    const id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+export function later(ms, fn, priority = GLib.PRIORITY_DEFAULT) {
+    const id = GLib.timeout_add(priority, ms, () => {
         pendingSources.delete(id);
         fn();
         return GLib.SOURCE_REMOVE;
@@ -199,7 +202,7 @@ export function runCli(argv, options) {
             proc.wait_async(null, () => {
                 gone = true;
                 if (termSent || (proc.get_if_exited() && proc.get_exit_status() === TIMED_OUT)) killGroup(group);
-                if (!reading.is_cancelled()) drainId = later(DRAIN_MS, () => reading.cancel());
+                if (!reading.is_cancelled()) drainId = later(DRAIN_MS, () => reading.cancel(), AFTER_READS);
                 done();
             });
         });

@@ -39,7 +39,7 @@ provider with no saved reading, or whose last read failed, is read at once.
 
 ## Requirements
 
-- GNOME Shell 51, which brings `gjs` and libsoup 3.
+- GNOME Shell 48, 49, 50 or 51, which bring `gjs` and libsoup 3.
 - `timeout` (GNU coreutils) and `kill`, present on every desktop distribution: they give each
   command a deadline and stop what it leaves running.
 - `sqlite3`, only for OpenCode: it reads OpenCode's local database (token totals and the OpenCode
@@ -71,7 +71,8 @@ To remove it: `make uninstall`.
 You can test without logging out. This starts a separate GNOME Shell session:
 
 ```sh
-dbus-run-session gnome-shell --devkit --wayland
+dbus-run-session gnome-shell --devkit --wayland   # GNOME 49 and newer
+dbus-run-session gnome-shell --nested --wayland   # GNOME 48
 ```
 
 Run it after `make install`. The nested session shares your settings (dconf) and your installed

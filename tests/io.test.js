@@ -284,6 +284,17 @@ test('output made only of newlines does not hold the main loop', async () => {
     }
 });
 
+test('output is not lost when the main loop is too busy to read it at once', async () => {
+    const claude = script(`read -r line; echo '${claudeReply(31)}'`);
+    // Keeps everything of low priority, as the reads are, waiting longer than the drain time.
+    const until = GLib.get_monotonic_time() + 1.5e6;
+    GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () =>
+        GLib.get_monotonic_time() < until ? GLib.SOURCE_CONTINUE : GLib.SOURCE_REMOVE,
+    );
+    assertEqual((await report(context({claude}), 'claude')).windows[0].percent, 31);
+    assertEqual((await runCli(['echo', 'kept'], {deadlineS: 10})).stdout, 'kept\n');
+});
+
 test('a child left holding the output does not hold the read', async () => {
     const pid = `${dir()}/pid`;
     const claude = script(`sleep 20 & echo $! > "${pid}"; echo '${claudeReply(7)}'`);

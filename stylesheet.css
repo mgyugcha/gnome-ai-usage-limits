@@ -1,5 +1,5 @@
 /* Colors follow the shell's style variant through ai-usage-dark and ai-usage-light. Warning and error
-   colors are fixed, chosen for contrast on the 51.2 menu and panel backgrounds. St has no CSS
+   colors are fixed, chosen for contrast on the menu and panel backgrounds (measured on 51.2). St has no CSS
    opacity, so dimming is set in JS. */
 
 /* ---- Top bar ---- */

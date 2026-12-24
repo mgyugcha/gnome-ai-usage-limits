@@ -1,5 +1,5 @@
 # Build, test, pack and install. Needs: glib-compile-schemas, msgfmt, xgettext,
-# gnome-extensions (GNOME Shell 51) and gjs (tests). fmt, lint and check also need Bun 1.5+.
+# gnome-extensions (GNOME Shell 48 to 51) and gjs (tests). fmt, lint and check also need Bun 1.5+.
 
 UUID := ai-usage-limits@mgyugcha.com
 DOMAIN := ai-usage-limits
