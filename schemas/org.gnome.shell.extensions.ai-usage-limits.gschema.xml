@@ -32,7 +32,7 @@
     <key name="last-readings" type="s">
       <default>"{}"</default>
       <summary>Last good readings (written by the extension)</summary>
-      <description>Normalized readings (limits, plan, token totals and their observation time) so the top bar keeps them across lock and re-enable. Holds no raw helper output and no credentials.</description>
+      <description>Normalized readings (limits, plan, token totals and their observation time) so the top bar keeps them across lock and re-enable. Holds no raw command output and no credentials.</description>
     </key>
   </schema>
 </schemalist>

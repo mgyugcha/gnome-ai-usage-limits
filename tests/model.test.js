@@ -411,7 +411,7 @@ test('every provider has a logo file in icons/, and no logo has scripts or exter
 });
 
 // St recolors only the fill of a symbolic icon (st-icon-theme.c). A stroke or an unfilled path
-// would render as a blob or a broken shape, so the monograms must be filled outlines.
+// would render as a blob or a broken shape, so the icons must be filled outlines.
 test('icons are filled shapes only: no stroke and no fill="none", so St can recolor them', () => {
     const repo = Gio.File.new_for_uri(import.meta.url)
         .get_parent()

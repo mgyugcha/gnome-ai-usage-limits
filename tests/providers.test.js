@@ -9,8 +9,6 @@ import {oneLine} from '../lib/message.js';
 import {fetchedState, crashedState, NEVER_FETCHED} from '../lib/fetch-state.js';
 import claude from '../providers/claude.js';
 import codex from '../providers/codex.js';
-import agy from '../providers/agy.js';
-import opencodeGo from '../providers/opencode-go.js';
 import pi from '../providers/pi.js';
 
 const NOW = 1798000000;
@@ -142,14 +140,17 @@ test('opencode-go: helper error codes are translated, unknown messages are short
         parseOpencodeGo(JSON.stringify({error: {code: 'http', status: '503'}}), NOW).message,
         'OpenCode Go answered HTTP 503',
     );
-    assertEqual(
-        parseOpencodeGo(JSON.stringify({error: {code: 'workspace'}}), NOW).message,
-        'The OpenCode Go workspace id has invalid characters',
-    );
     assertEqual(parseOpencodeGo(JSON.stringify({error: {message: 'a\nb'}}), NOW).message, 'a');
     assertEqual(
         parseOpencodeGo(JSON.stringify({error: {code: 'constructor'}}), NOW).message,
         'No reply from OpenCode Go',
+    );
+});
+
+test('opencode-go: an organization id that cannot be sent has its own message', () => {
+    assertEqual(
+        parseOpencodeGo(JSON.stringify({error: {code: 'workspace'}}), NOW).message,
+        'The OpenCode Go workspace id has invalid characters',
     );
 });
 
@@ -162,13 +163,9 @@ test('opencode: today and week token totals', () => {
     assertEqual([report.status, report.spend], ['ok', {today: 165, week: 1500}]);
 });
 
-test('pi: sums tokens of today and of the last 7 days from session lines', () => {
-    const at = NOW - 60;
-    const iso = new Date(at * 1000).toISOString().replace(/\.\d{3}Z$/, '.000Z');
-    const old = new Date((NOW - 3 * 86400) * 1000).toISOString().replace(/\.\d{3}Z$/, '.000Z');
-    const report = parsePi(`${iso} 100\n${old} 40\nnot a line\n`, NOW);
-    assertEqual(report.spend.week >= 100 && report.spend.week <= 140, true, 'week includes the recent line');
-    assertEqual(report.spend.today >= 100 && report.spend.today <= 140, true, 'today includes the recent line');
+test('pi: the totals of its scan, and an error when there are none', () => {
+    assertEqual(parsePi('{"today":100,"week":140}', NOW).spend, {today: 100, week: 140});
+    assertEqual(parsePi('', NOW).message, 'No stats from Pi');
 });
 
 test('fetch-state: exit 127 means not installed, and keeps no reading', () => {
@@ -229,17 +226,4 @@ test('fetch-state: an unexpected reply shows a fixed message, not the internal e
 test('fetch-state: spend helper failures use the translated provider name', () => {
     const state = fetchedState(NEVER_FETCHED, pi, {code: 1, stdout: ''}, NOW);
     assertEqual(state.report.message, "Couldn't count Pi tokens");
-});
-
-test('providers: ids and helper paths are the expected ones', () => {
-    assertEqual(
-        [claude, codex, agy, opencodeGo, pi].map(p => [p.id, p.helper]),
-        [
-            ['claude', 'helpers/claude-usage.sh'],
-            ['codex', 'helpers/codex-limits.sh'],
-            ['agy', 'helpers/agy-limits.sh'],
-            ['opencode-go', 'helpers/opencode-go.sh'],
-            ['pi', 'helpers/pi-spend.sh'],
-        ],
-    );
 });

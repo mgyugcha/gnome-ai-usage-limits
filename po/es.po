@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usage-limits\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 16:00-0500\n"
+"POT-Creation-Date: 2026-12-23 20:10-0500\n"
 "PO-Revision-Date: 2026-12-23 00:00+0000\n"
 "Language-Team: Spanish\n"
 "Language: es\n"
@@ -280,25 +280,33 @@ msgstr "Datos de uso incompletos de OpenCode Go"
 msgid "Couldn't read the limits"
 msgstr "No se pudieron leer los límites"
 
-#: ui/menu.js:74
+#: providers/pi.js:11
+msgid "No stats from Pi"
+msgstr "Sin estadísticas de Pi"
+
+#: ui/menu.js:75
 msgid "No use in the last 7 days"
 msgstr "Sin uso en los últimos 7 días"
 
-#: ui/menu.js:76
+#: ui/menu.js:77
 msgid "Today: {today} tokens · Last 7 days: {week} tokens"
 msgstr "Hoy: {today} tokens · Últimos 7 días: {week} tokens"
 
-#: ui/menu.js:114
+#: ui/menu.js:115
 msgid "No providers with readings yet"
 msgstr "Aún no hay proveedores con lecturas"
 
-#: ui/menu.js:158
+#: ui/menu.js:127 ui/menu.js:191
 msgid "Refresh"
 msgstr "Actualizar"
 
-#: ui/menu.js:161
+#: ui/menu.js:176
 msgid "Preferences"
 msgstr "Preferencias"
+
+#: ui/menu.js:191
+msgid "Refreshing…"
+msgstr "Actualizando…"
 
 #: ui/indicator.js:60 ui/indicator.js:80
 msgid "AI usage limits"

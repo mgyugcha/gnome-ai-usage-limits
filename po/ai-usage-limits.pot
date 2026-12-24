@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-usage-limits\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 16:00-0500\n"
+"POT-Creation-Date: 2026-12-23 20:10-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -276,24 +276,32 @@ msgstr ""
 msgid "Couldn't read the limits"
 msgstr ""
 
-#: ui/menu.js:74
+#: providers/pi.js:11
+msgid "No stats from Pi"
+msgstr ""
+
+#: ui/menu.js:75
 msgid "No use in the last 7 days"
 msgstr ""
 
-#: ui/menu.js:76
+#: ui/menu.js:77
 msgid "Today: {today} tokens · Last 7 days: {week} tokens"
 msgstr ""
 
-#: ui/menu.js:114
+#: ui/menu.js:115
 msgid "No providers with readings yet"
 msgstr ""
 
-#: ui/menu.js:158
+#: ui/menu.js:127 ui/menu.js:191
 msgid "Refresh"
 msgstr ""
 
-#: ui/menu.js:161
+#: ui/menu.js:176
 msgid "Preferences"
+msgstr ""
+
+#: ui/menu.js:191
+msgid "Refreshing…"
 msgstr ""
 
 #: ui/indicator.js:60 ui/indicator.js:80

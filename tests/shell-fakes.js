@@ -5,6 +5,11 @@ export function defined(what, value) {
     return value;
 }
 
+const stage = {focus: null};
+
+// Enter goes to whatever has the focus, and does something only on a menu item.
+export const pressEnter = () => stage.focus?.activate?.();
+
 export class Actor {
     constructor(...args) {
         this._init(...args);
@@ -64,7 +69,13 @@ export class Actor {
         return Clutter.TextDirection.LTR;
     }
     grab_key_focus() {
-        this.focused = true;
+        stage.focus = this;
+    }
+    has_key_focus() {
+        return stage.focus === this;
+    }
+    get focused() {
+        return this.has_key_focus();
     }
     destroy() {
         this.destroyed = true;
@@ -122,7 +133,15 @@ class Menu {
         defined('argument alignment', value);
     }
     addMenuItem(item) {
+        // Not enumerable: the tests compare actors as JSON.
+        Object.defineProperty(item, 'topMenu', {value: this});
         this.box.add_child(item);
+    }
+    after(item) {
+        return this.box.children[this.box.children.indexOf(item) + 1];
+    }
+    close() {
+        this.isOpen = false;
     }
 }
 
@@ -140,13 +159,23 @@ export const PopupMenu = {
     PopupMenuItem: class extends Actor {
         _init(text) {
             super._init({reactive: true});
-            this.add_child(new Label({text}));
+            this.label = new Label({text});
+            this.add_child(this.label);
+        }
+        // As in the shell: the menu closes after an item's "activate" signal.
+        activate(event) {
+            this.emit('activate', event);
+            this.topMenu.close();
+        }
+        get sensitive() {
+            return this.reactive;
         }
         get actor() {
             return this;
         }
         setSensitive(sensitive) {
             this.reactive = sensitive;
+            if (!sensitive && this.has_key_focus()) this.topMenu.after(this)?.grab_key_focus();
         }
     },
 };

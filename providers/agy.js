@@ -53,7 +53,6 @@ export default {
     id: 'agy',
     name: 'Antigravity',
     icon: 'agy-symbolic.svg',
-    helper: 'helpers/agy-limits.sh',
     // Each read starts agy and the MCP servers configured in it, so it runs less often.
     everyS: 15 * 60,
     parse,

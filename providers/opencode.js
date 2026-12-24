@@ -40,6 +40,5 @@ export default {
     failedText: () => _("Couldn't read the tokens"),
     icon: 'opencode-symbolic.svg',
     kind: 'spend',
-    helper: 'helpers/opencode-spend.sh',
     parse,
 };

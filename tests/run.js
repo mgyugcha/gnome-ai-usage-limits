@@ -8,7 +8,7 @@ try {
     await import('./model.test.js');
     await import('./providers.test.js');
     await import('./runtime.test.js');
-    await import('./helpers.test.js');
+    await import('./io.test.js');
     await import('./message.test.js');
     await import('./review.test.js');
     await import('./views.test.js');

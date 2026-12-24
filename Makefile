@@ -52,7 +52,7 @@ pack:
 	@mkdir -p $(DIST)
 	gnome-extensions pack --force \
 		--extra-source=lib --extra-source=providers \
-		--extra-source=helpers --extra-source=io --extra-source=ui \
+		--extra-source=io --extra-source=ui \
 		--extra-source=THIRD-PARTY-NOTICES.md --extra-source=LICENSE --extra-source=icons \
 		--out-dir=$(DIST) .
 	@echo "Packed $(ZIP)"

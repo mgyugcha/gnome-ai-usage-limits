@@ -63,6 +63,5 @@ export default {
     id: 'codex',
     name: 'Codex',
     icon: 'codex-symbolic.svg',
-    helper: 'helpers/codex-limits.sh',
     parse,
 };

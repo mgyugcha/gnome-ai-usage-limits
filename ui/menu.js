@@ -1,4 +1,5 @@
 import Gio from 'gi://Gio';
+import GObject from 'gi://GObject';
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
@@ -118,6 +119,21 @@ function groupsInto(body, groups, iconDir) {
     });
 }
 
+// The menu closes on an item's "activate" signal. Refresh runs its action without emitting it, as
+// the shell's own PopupSwitchMenuItem does to keep the menu open.
+const RefreshItem = GObject.registerClass(
+    class AIUsageRefreshItem extends PopupMenu.PopupMenuItem {
+        _init(onRefresh) {
+            super._init(_('Refresh'));
+            this._onRefresh = onRefresh;
+        }
+
+        activate(_event) {
+            if (this.sensitive) this._onRefresh();
+        }
+    },
+);
+
 // The menu items are created once and never destroyed: an activate handler never destroys its own
 // item, and focus survives live updates. The groups are not a menu item, because a non-reactive
 // item is styled as insensitive. Their scroll area has no height of its own: the shell limits the
@@ -155,8 +171,7 @@ export function createMenu(menu, actions, iconDir) {
     });
     menu.box.add_child(scroll);
     menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-    parts.refresh = new PopupMenu.PopupMenuItem(_('Refresh'));
-    parts.refresh.connect('activate', () => actions.onRefresh());
+    parts.refresh = new RefreshItem(() => actions.onRefresh());
     menu.addMenuItem(parts.refresh);
     parts.prefs = new PopupMenu.PopupMenuItem(_('Preferences'));
     parts.prefs.connect('activate', () => actions.onPreferences());
@@ -172,7 +187,12 @@ export function renderMenu(parts, model) {
     setTheme(parts.menu.actor, model.theme);
     groupsInto(parts.body, model.groups, parts.iconDir);
     adjustment.value = position;
+    const leavingRefresh = !model.refreshEnabled && parts.refresh.has_key_focus();
+    parts.refresh.label.text = model.refreshing ? _('Refreshing…') : _('Refresh');
     parts.refresh.setSensitive(model.refreshEnabled);
+    // To the list, where Enter does nothing: the shell would leave it on Preferences, and a second
+    // Enter would open them.
+    if (leavingRefresh) parts.scroll.grab_key_focus();
     parts.updated.text = model.updatedText ?? '';
     parts.updated.visible = model.updatedText != null;
 }

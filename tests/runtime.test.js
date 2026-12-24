@@ -1,8 +1,4 @@
-import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
-
-import {test, assertEqual, assertTrue, tempDir} from './support.js';
-import {runHelper, NO_RESULT} from '../io/runner.js';
+import {test, assertEqual, assertTrue} from './support.js';
 import {
     dueProviders,
     refreshCoolingDown,
@@ -15,58 +11,9 @@ import {
     dueReads,
 } from '../lib/run.js';
 import {PROVIDERS} from '../providers/index.js';
+import {serializeReadings, restoreReadings} from '../lib/persist.js';
+import {okReport, spendReport, errorReport} from '../lib/report.js';
 import {readPrefs, isWindowOnBar, withItem, windowKey} from '../lib/prefs.js';
-
-const ROOT = tempDir('runtime');
-GLib.mkdir_with_parents(`${ROOT}/helpers`, 0o700);
-
-function writeHelper(name, body) {
-    GLib.file_set_contents(`${ROOT}/helpers/${name}`, `#!/bin/sh\n${body}\n`);
-    return `helpers/${name}`;
-}
-
-const fake = (name, body) => ({id: name, helper: writeHelper(`${name}.sh`, body)});
-
-test('runner: stdout and exit code of a helper', async () => {
-    const p = fake('ok', 'printf "hello\\n"; exit 0');
-    const r = await runHelper(ROOT, p);
-    assertEqual([r.code, r.stdout], [0, 'hello\n']);
-});
-
-test('runner: exit 127 is passed through unchanged (not installed)', async () => {
-    const p = fake('missing', 'exit 127');
-    const r = await runHelper(ROOT, p);
-    assertEqual(r.code, 127);
-});
-
-test('runner: a missing helper file is an exit code, not a crash', async () => {
-    const r = await runHelper(ROOT, {id: 'nope', helper: 'helpers/does-not-exist.sh'});
-    assertTrue(r.code !== 0, 'non-zero exit');
-    assertEqual(r.stdout, '');
-});
-
-test('runner: cancellation stops a running helper quickly and resolves without output', async () => {
-    const p = fake('slow', 'sleep 30; printf "late"');
-    const cancellable = new Gio.Cancellable();
-    const started = GLib.get_monotonic_time();
-    const pending = runHelper(ROOT, p, cancellable);
-    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 200, () => {
-        cancellable.cancel();
-        return GLib.SOURCE_REMOVE;
-    });
-    const r = await pending;
-    const elapsedS = (GLib.get_monotonic_time() - started) / 1e6;
-    assertEqual([r.code, r.stdout], [NO_RESULT, ''], 'killed, no output');
-    assertTrue(elapsedS < 10, `returned in ${elapsedS}s`);
-});
-
-test('runner: an already-cancelled token kills the helper right away', async () => {
-    const p = fake('slow2', 'sleep 30');
-    const cancellable = new Gio.Cancellable();
-    cancellable.cancel();
-    const r = await runHelper(ROOT, p, cancellable);
-    assertEqual(r.code, NO_RESULT);
-});
 
 test('schedule: 5 min per installed provider, 1 h while not installed', () => {
     const providers = [{id: 'a'}, {id: 'b'}];
@@ -101,27 +48,6 @@ test('Refresh and turning a provider back on read at once, whatever the cadence'
     finishRead(run, agy, {installed: true});
     assertEqual(dueReads(run, [agy], 1001), []);
     assertTrue(beginRead(run, agy, 1001) !== null, 'not tied to the cadence');
-});
-
-test('no helper opens an agy conversation: no "acp" and no "session/" anywhere in helpers/', () => {
-    const repo = Gio.File.new_for_uri(import.meta.url)
-        .get_parent()
-        .get_parent();
-    const files = [];
-    const walk = dir => {
-        const list = dir.enumerate_children('standard::name,standard::type', Gio.FileQueryInfoFlags.NONE, null);
-        for (let info = list.next_file(null); info; info = list.next_file(null)) {
-            const child = dir.get_child(info.get_name());
-            if (info.get_file_type() === Gio.FileType.DIRECTORY) walk(child);
-            else files.push(child);
-        }
-    };
-    walk(repo.get_child('helpers'));
-    assertTrue(files.length > 5, 'helpers were listed');
-    for (const file of files) {
-        const text = new TextDecoder().decode(file.load_contents(null)[1]);
-        assertTrue(!/acp|session\//i.test(text), file.get_basename());
-    }
 });
 
 test('schedule: manual refresh has a 30 s cooldown', () => {
@@ -170,4 +96,57 @@ test('prefs: readPrefs maps GSettings keys to plain data', () => {
         showBars: false,
         showResetTime: true,
     });
+});
+
+// ---- Reading again after enable() ----
+
+const byId = id => PROVIDERS.find(p => p.id === id);
+const T = 1798000000;
+const window = {id: 'session', long: '5-hour', percent: 5, resetsAt: T + 3600, durationSec: 18000};
+const limits = at => ({report: okReport(at, [window]), lastGood: okReport(at, [window]), installed: true});
+const tokens = at => ({report: spendReport(at, 1, 2), lastGood: spendReport(at, 1, 2), installed: true});
+
+// What a disable() saves and the next enable() makes of it, at time T.
+function resumed(states) {
+    const saved = restoreReadings(serializeReadings(states, PROVIDERS), PROVIDERS);
+    const run = createRun(saved, null, PROVIDERS, T);
+    return {run, due: dueReads(run, PROVIDERS, T).map(p => p.id)};
+}
+const waits = (states, id) => !resumed(states).due.includes(id);
+
+test('enable: a provider with a recent reading waits the rest of its interval, and shows it as current', () => {
+    const {run, due} = resumed({claude: limits(T - 200)});
+    assertEqual(due.includes('claude'), false);
+    assertEqual(run.states.claude.report.status, 'ok');
+    assertEqual(dueReads(run, [byId('claude')], T + 99), []);
+    assertEqual(dueReads(run, [byId('claude')], T + 100).length, 1);
+    assertTrue(beginRead(run, byId('claude'), T) !== null, 'Refresh and turning it on still read at once');
+});
+
+test('enable: 5 min for most providers and 15 min for Antigravity', () => {
+    assertEqual(
+        [waits({claude: limits(T - 299)}, 'claude'), waits({claude: limits(T - 300)}, 'claude')],
+        [true, false],
+    );
+    assertEqual([waits({agy: limits(T - 899)}, 'agy'), waits({agy: limits(T - 900)}, 'agy')], [true, false]);
+});
+
+test('enable: no saved reading or one from the future is read at once', () => {
+    assertEqual(waits({}, 'claude'), false);
+    assertEqual(waits({claude: limits(T + 60)}, 'claude'), false);
+});
+
+test('enable: a failed read is read at once, also after a second disable() without reading', () => {
+    const failed = {...limits(T - 10), report: errorReport('x')};
+    assertEqual(waits({claude: failed}, 'claude'), false);
+    const {run} = resumed({claude: failed});
+    assertEqual([run.states.claude.report, waits(run.states, 'claude')], [null, false]);
+    assertEqual(waits({claude: limits(T - 10)}, 'claude'), true);
+});
+
+test('enable: each of the two OpenCode reads has its own time', () => {
+    const {due} = resumed({'opencode-go': limits(T - 30), opencode: tokens(T - 600)});
+    assertEqual([due.includes('opencode-go'), due.includes('opencode')], [false, true]);
+    const other = resumed({'opencode-go': limits(T - 600), opencode: tokens(T - 30)}).due;
+    assertEqual([other.includes('opencode-go'), other.includes('opencode')], [true, false]);
 });

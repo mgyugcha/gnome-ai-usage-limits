@@ -1,6 +1,6 @@
 // Adapted from herdr-usage-limits (MIT, Anton Nozikov), providers/opencode-go.js @ cfa2583.
-// Differs from upstream: the helper reports errors as codes (helpers/opencode-go.sh),
-// so the text is translated here instead of in shell.
+// Differs from upstream: the reader reports errors as codes (io/opencode-go.js), so the text is
+// translated here.
 import {makeWindow, okReport, errorReport, toEpoch} from '../lib/report.js';
 import {oneLine} from '../lib/message.js';
 import {_, fmt} from '../lib/i18n.js';
@@ -63,6 +63,5 @@ export default {
     userName: 'OpenCode',
     failedText: () => _("Couldn't read the limits"),
     icon: 'opencode-symbolic.svg',
-    helper: 'helpers/opencode-go.sh',
     parse,
 };

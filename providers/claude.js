@@ -64,6 +64,5 @@ export default {
     id: 'claude',
     name: 'Claude',
     icon: 'claude-symbolic.svg',
-    helper: 'helpers/claude-usage.sh',
     parse,
 };

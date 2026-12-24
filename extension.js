@@ -6,7 +6,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {PROVIDERS} from './providers/index.js';
-import {runHelper} from './io/runner.js';
+import {createContext, readProvider} from './io/readers.js';
 import {crashedState, fetchedState} from './lib/fetch-state.js';
 import {barEntries, menuGroups, themeOf, updatedText} from './lib/model.js';
 import {enabledProviders, newlyEnabled, readPrefs} from './lib/prefs.js';
@@ -32,11 +32,14 @@ const nowS = () => Math.floor(Date.now() / 1000);
 export default class AIUsageLimitsExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
+        this._context = createContext(this.dir.get_path());
         this._stSettings = St.Settings.get();
         this._knownJson = JSON.stringify(this._settings.get_value(KNOWN_WINDOWS).deep_unpack());
         this._readingsJson = this._settings.get_string(READINGS);
         this._lastManualAtS = null;
         this._cooldownSource = 0;
+        this._refreshing = false;
+        this._reads = new Map();
         this._enabledIds = new Set(this._enabled().map(p => p.id));
 
         this._indicator = new UsageIndicator({
@@ -47,7 +50,7 @@ export default class AIUsageLimitsExtension extends Extension {
         Main.panel.addToStatusArea(this.uuid, this._indicator, 0, 'right');
 
         const restored = restoreReadings(this._readingsJson, PROVIDERS);
-        this._run = createRun(restored, new Gio.Cancellable());
+        this._run = createRun(restored, new Gio.Cancellable(), PROVIDERS, nowS());
 
         // The two keys the extension writes itself need no new render.
         this._settingsSignal = this._settings.connect('changed', (_settings, key) => {
@@ -81,8 +84,11 @@ export default class AIUsageLimitsExtension extends Extension {
         this._indicator.destroy();
         this._indicator = null;
         this._settings = null;
+        this._context = null;
         this._stSettings = null;
         this._enabledIds = null;
+        this._reads = null;
+        this._refreshing = false;
         this._knownJson = null;
         this._readingsJson = null;
         this._lastManualAtS = null;
@@ -108,9 +114,15 @@ export default class AIUsageLimitsExtension extends Extension {
 
     _refreshNow() {
         const run = this._run;
-        if (refreshCoolingDown(this._lastManualAtS, nowS())) return;
+        if (this._refreshing || refreshCoolingDown(this._lastManualAtS, nowS())) return;
         this._lastManualAtS = nowS();
-        for (const p of this._enabled()) this._fetch(run, p);
+        this._refreshing = true;
+        const reads = this._enabled().map(p => this._fetch(run, p));
+        Promise.allSettled(reads).then(() => {
+            if (run !== this._run) return;
+            this._refreshing = false;
+            this._render();
+        });
         if (this._cooldownSource) GLib.source_remove(this._cooldownSource);
         this._cooldownSource = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, REFRESH_COOLDOWN_S, () => {
             this._cooldownSource = 0;
@@ -122,10 +134,11 @@ export default class AIUsageLimitsExtension extends Extension {
         this._render();
     }
 
+    // Resolves when the provider's read ends, also when one was already under way.
     _fetch(run, p) {
         const begun = beginRead(run, p, nowS());
-        if (!begun) return;
-        runHelper(this.dir.get_path(), p, run.cancellable)
+        if (!begun) return this._reads.get(p.id);
+        const read = readProvider(this._context, p, run.cancellable)
             .then(result => fetchedState(begun.prev, p, result, nowS()))
             .catch(error => {
                 console.error(error);
@@ -134,6 +147,8 @@ export default class AIUsageLimitsExtension extends Extension {
             .then(next => {
                 if (finishRead(run, p, next)) this._applied(run);
             });
+        this._reads.set(p.id, read);
+        return read;
     }
 
     _applied(run) {
@@ -168,7 +183,8 @@ export default class AIUsageLimitsExtension extends Extension {
             groups,
             updatedText: updatedText(groups, now),
             theme: themeOf(Main.getStyleVariant()),
-            refreshEnabled: !refreshCoolingDown(this._lastManualAtS, now),
+            refreshEnabled: !this._refreshing && !refreshCoolingDown(this._lastManualAtS, now),
+            refreshing: this._refreshing,
         });
     }
 }

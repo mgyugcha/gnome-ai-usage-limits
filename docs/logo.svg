@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+  <title>AI Usage Limits</title>
+  <rect x="9.5" y="9.5" width="109" height="109" rx="26" fill="#242428" stroke="#5e5c64" stroke-width="3"/>
+  <g fill="#4a4a50">
+    <rect x="26" y="41" width="76" height="12" rx="6"/>
+    <rect x="26" y="75" width="76" height="12" rx="6"/>
+  </g>
+  <rect x="26" y="41" width="30" height="12" rx="6" fill="#3584e4"/>
+  <rect x="26" y="75" width="52" height="12" rx="6" fill="#e5a50a"/>
+  <g fill="#ffffff">
+    <rect x="69" y="35" width="5" height="24" rx="2.5"/>
+    <rect x="86" y="69" width="5" height="24" rx="2.5"/>
+  </g>
+</svg>

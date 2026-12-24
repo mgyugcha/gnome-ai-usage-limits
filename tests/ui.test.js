@@ -1,11 +1,11 @@
 // Builds the real indicator, menu and extension. gjs cannot load St, Clutter or resource:// modules,
 // so the test runs a temporary copy of the sources with those imports pointed at shell-fakes.js, and
-// with a runner that starts no process. The distributed code is not changed.
+// with readers that start no process. The distributed code is not changed.
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {test, assertEqual, assertTrue, tempDir} from './support.js';
-import {Label, Main, St} from './shell-fakes.js';
+import {Label, Main, St, pressEnter} from './shell-fakes.js';
 import {barEntries, menuGroups, updatedText} from '../lib/model.js';
 import {makeWindow, okReport, spendReport, errorReport} from '../lib/report.js';
 import {KEY} from '../lib/scroll-keys.js';
@@ -35,7 +35,10 @@ for (const dir of ['lib', 'providers', 'ui']) {
 }
 copySource('extension.js');
 copySource('prefs.js');
-write(`${COPY}/io/runner.js`, 'export const runHelper = async (dir, p) => globalThis.fakeHelper(p);\n');
+write(
+    `${COPY}/io/readers.js`,
+    'export const createContext = () => ({});\nexport const readProvider = async (ctx, p) => globalThis.fakeHelper(p);\n',
+);
 
 const load = async path => import(Gio.File.new_for_path(`${COPY}/${path}`).get_uri());
 
@@ -118,8 +121,12 @@ test('ui: the bar and the menu are built for every kind of content, also while t
     scroll.emit('key-press-event', {get_key_symbol: () => KEY.End});
     scroll.emit('key-press-event', {get_key_symbol: () => KEY.Down});
     assertTrue(refresh.focused, 'Down at the bottom moves to Refresh');
-    refresh.emit('activate');
-    assertEqual(refreshed, 1);
+    menu.isOpen = true;
+    refresh.activate();
+    assertEqual([refreshed, menu.isOpen], [1, true], 'Refresh leaves the menu open');
+    const prefsItem = items[3];
+    prefsItem.activate();
+    assertEqual(menu.isOpen, false, 'Preferences closes it');
     indicator.destroy();
 });
 
@@ -149,7 +156,9 @@ test('extension: enable() with a saved limit, a read, Refresh, a settings change
         });
     globalThis.fakeHelper = p => (p.id === 'claude' ? {code: 0, stdout: reply(31)} : {code: 127, stdout: ''});
     const settings = fakeSettings({
-        'last-readings': JSON.stringify({claude: {observedAt: NOW, plan: 'pro', windows: [session], spend: null}}),
+        'last-readings': JSON.stringify({
+            claude: {observedAt: NOW - 3600, plan: 'pro', windows: [session], spend: null},
+        }),
         'known-windows': new GLib.Variant('a(sssb)', []),
     });
     const extension = Object.assign(new AIUsageLimits(), {
@@ -169,7 +178,7 @@ test('extension: enable() with a saved limit, a read, Refresh, a settings change
         assertTrue(texts(indicator.menu.box).includes('75%'), 'the saved limit is drawn before the first read');
         await settle();
         assertTrue(texts(indicator.menu.box).includes('31%'), 'the read limit is drawn');
-        indicator.menu.box.children[2].emit('activate');
+        indicator.menu.box.children[2].activate();
         await settle();
         settings.set_strv('hidden-providers', ['claude']);
         assertTrue(!texts(indicator.menu.box).includes('31%'), 'a turned-off provider leaves the menu');
@@ -178,6 +187,176 @@ test('extension: enable() with a saved limit, a read, Refresh, a settings change
         delete globalThis.fakeHelper;
     }
     assertEqual([indicator.destroyed, Object.keys(settings.handlers), colorHandlers()], [true, [], []]);
+
+    // The reading just saved is recent: enabling again shows it and asks Claude for nothing.
+    const asked = [];
+    settings.set_strv('hidden-providers', []);
+    globalThis.fakeHelper = p => (asked.push(p.id), {code: 127, stdout: ''});
+    settings.set_string(
+        'last-readings',
+        JSON.stringify({claude: {observedAt: NOW, plan: 'pro', windows: [session], spend: null}}),
+    );
+    extension.enable();
+    try {
+        await settle();
+        assertTrue(texts(Main.indicator.menu.box).includes('75%'));
+        assertTrue(!asked.includes('claude') && asked.includes('codex'), `${asked}`);
+    } finally {
+        extension.disable();
+        delete globalThis.fakeHelper;
+    }
+});
+
+// An enabled extension whose reads end only when the test says so, on a clock the test can move.
+async function refreshing(fn) {
+    const {default: AIUsageLimits} = await load('extension.js');
+    const reading = [];
+    const asked = [];
+    globalThis.fakeHelper = p =>
+        new Promise(resolve => {
+            asked.push(p.id);
+            reading.push({id: p.id, resolve});
+        });
+    const settings = fakeSettings({'last-readings': '{}', 'known-windows': new GLib.Variant('a(sssb)', [])});
+    const extension = Object.assign(new AIUsageLimits(), {
+        uuid: 'test',
+        dir: {get_path: () => COPY},
+        getSettings: () => settings,
+        openPreferences: () => opened++,
+    });
+    let opened = 0;
+    const settle = () =>
+        new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 20, () => (resolve(), GLib.SOURCE_REMOVE)));
+    const percent = JSON.stringify({
+        type: 'control_response',
+        response: {subtype: 'success', response: {rate_limits: {limits: [{kind: 'session', percent: 31}]}}},
+    });
+    const finish = async () => {
+        for (const {id, resolve} of reading.splice(0))
+            resolve(id === 'claude' ? {code: 0, stdout: percent} : {code: 127, stdout: ''});
+        await settle();
+    };
+    const realNow = Date.now;
+    let ahead = 0;
+    Date.now = () => realNow() + ahead;
+    extension.enable();
+    const {menu} = Main.indicator;
+    const [scroll, , refresh, prefsItem] = menu.box.children;
+    const later = seconds => {
+        ahead += seconds * 1000;
+        settings.emit('changed', 'show-reset-time');
+    };
+    const state = () => [refresh.label.text, refresh.sensitive];
+    menu.isOpen = true;
+    let enabled = true;
+    const disable = () => {
+        if (enabled) extension.disable();
+        enabled = false;
+    };
+    try {
+        const preferences = () => opened;
+        await fn({menu, scroll, refresh, prefsItem, asked, finish, later, state, disable, preferences, settings});
+    } finally {
+        disable();
+        Date.now = realNow;
+        delete globalThis.fakeHelper;
+    }
+}
+
+test('refresh: off at once, one read per provider, data updated with the menu open, 30 s block', async () => {
+    await refreshing(async ({menu, refresh, asked, finish, later, state}) => {
+        await finish();
+        asked.length = 0;
+        assertEqual(state(), ['Refresh', true]);
+
+        refresh.activate();
+        assertEqual(state(), ['Refreshing…', false], 'before any repaint tick');
+        const once = [...asked];
+        assertTrue(once.includes('claude') && new Set(once).size === once.length, `${once}`);
+        refresh.activate();
+        assertEqual(asked, once, 'a second activation reads nothing');
+        assertEqual(menu.isOpen, true);
+
+        await finish();
+        assertTrue(texts(menu.box).includes('31%'), 'updated while open');
+        assertEqual(state(), ['Refresh', false], 'the 30 s are not over');
+        later(31);
+        assertEqual(state(), ['Refresh', true]);
+    });
+});
+
+test('refresh: reads longer than 30 s keep it off, also those that were already under way', async () => {
+    await refreshing(async ({refresh, asked, finish, later, state}) => {
+        // The reads of enable() are still running.
+        const running = asked.length;
+        refresh.activate();
+        later(31);
+        assertEqual(state(), ['Refreshing…', false]);
+        refresh.activate();
+        assertEqual(asked.length, running, 'nothing is read twice');
+        await finish();
+        assertEqual(state(), ['Refresh', true]);
+    });
+});
+
+test('refresh: the keyboard focus moves to the list, and only if it was on Refresh', async () => {
+    await refreshing(async ({refresh, prefsItem, scroll, finish, later}) => {
+        await finish();
+        refresh.grab_key_focus();
+        pressEnter();
+        assertTrue(scroll.focused);
+        await finish();
+        later(31);
+        prefsItem.grab_key_focus();
+        refresh.activate();
+        assertTrue(prefsItem.focused, 'focus elsewhere is left alone');
+    });
+});
+
+test('refresh: a double Enter reads once and does not open the preferences', async () => {
+    await refreshing(async ({menu, refresh, prefsItem, scroll, asked, finish, preferences}) => {
+        await finish();
+        asked.length = 0;
+        refresh.grab_key_focus();
+        pressEnter();
+        const once = [...asked];
+        pressEnter();
+        assertEqual([asked, preferences(), menu.isOpen], [once, 0, true]);
+        // Preferences is still one key away: Down at the end of the list, as Refresh is off.
+        scroll.emit('key-press-event', {get_key_symbol: () => KEY.End});
+        scroll.emit('key-press-event', {get_key_symbol: () => KEY.Down});
+        assertTrue(prefsItem.focused);
+        pressEnter();
+        assertEqual([preferences(), menu.isOpen], [1, false]);
+    });
+});
+
+test('refresh: with nothing to list, the focus still goes to the list', async () => {
+    await refreshing(async ({menu, refresh, scroll, preferences, settings, finish}) => {
+        await finish();
+        settings.set_strv(
+            'hidden-providers',
+            PROVIDERS.map(p => p.userId ?? p.id),
+        );
+        assertTrue(texts(menu.box).includes('No providers with readings yet'));
+        refresh.grab_key_focus();
+        pressEnter();
+        pressEnter();
+        assertEqual([scroll.focused, preferences()], [true, 0]);
+    });
+});
+
+test('refresh: disable() while reading drops the late results', async () => {
+    await refreshing(async ({refresh, finish, disable}) => {
+        await finish();
+        refresh.activate();
+        const indicator = Main.indicator;
+        let renders = 0;
+        indicator.update = () => renders++;
+        disable();
+        await finish();
+        assertEqual([indicator.destroyed, renders], [true, 0]);
+    });
 });
 
 function descendants(widget) {

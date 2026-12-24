@@ -1,7 +1,7 @@
 {
     "uuid": "ai-usage-limits@mgyugcha.com",
     "name": "AI Usage Limits",
-    "description": "Shows the usage limits of AI coding tools (Claude, Codex, Antigravity, OpenCode Go, and token totals for OpenCode and Pi) in the top bar.",
+    "description": "Shows in the top bar how much of your AI coding tool limits you have used: Claude, Codex, Antigravity, OpenCode Go, and token totals for OpenCode and Pi.\n\nTo read them it runs the command-line tools you have installed (claude, codex, agy, opencode) and sqlite3, only for the providers you leave turned on. Reading Antigravity also starts the MCP servers configured in agy. Pi totals come from its local session files.\n\nFor OpenCode Go it reads a key from OpenCode's local data or the auth.json files of OpenCode and Pi: the OpenCode Go key, else your general OpenCode key, else your OpenCode sign-in token and organization id. It sends that to opencode.ai, and nowhere else.\n\nThis extension is not affiliated with or endorsed by Anthropic, OpenAI, Google, OpenCode or Pi.",
     "url": "https://github.com/mgyugcha/gnome-ai-usage-limits",
     "shell-version": ["51"],
     "gettext-domain": "ai-usage-limits",
